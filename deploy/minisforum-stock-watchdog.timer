@@ -1,0 +1,10 @@
+[Unit]
+Description=Check MINISFORUM stock monitor health
+
+[Timer]
+OnStartupSec=1min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
