@@ -1,7 +1,7 @@
 [project]
 name = "minisforum-stock-watch"
 version = "0.1.0"
-description = "Checks one refurbished MINISFORUM product variant and sends Telegram restock alerts."
+description = "Checks refurbished MINISFORUM work stations and sends Telegram restock alerts."
 readme = "README.md"
 authors = [
     { name = "Musel25", email = "muselemmanuel@hotmail.com" }

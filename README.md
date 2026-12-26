@@ -1,10 +1,10 @@
 # MINISFORUM stock watch
 
-Checks one refurbished MINISFORUM product variant and sends a Telegram alert when it returns to stock.
+Checks the refurbished MINISFORUM Mini Work Stations collection and sends Telegram restock alerts.
 
-The monitor checks the US adapter, 128GB RAM (No SSD/OS) variant of the refurbished MS-S1 Max (variant `53650666946849`). It sends one Telegram message when that variant changes from out of stock to in stock. It does not purchase the product.
+The monitor checks every listed product variant in the Mini Work Stations collection. It sends one Telegram message with a direct product link when each variant changes from out of stock to in stock. It also detects newly listed products. It does not purchase products.
 
-The VPS runs Chromium to read the shop's product JSON. Direct command line HTTP requests returned HTTP 429 during setup. The browser request returned HTTP 200. The job runs every 10 minutes and keeps its last confirmed stock state on disk. Failed checks do not change the state. A failed Telegram delivery is retried on the next check.
+The VPS runs Chromium to read the shop's collection JSON. Direct command line HTTP requests returned HTTP 429 during setup. The browser request returned HTTP 200. The job runs every 10 minutes and keeps its last confirmed available variant IDs on disk. Failed checks do not change the state. A failed Telegram delivery is retried on the next check.
 
 ## VPS setup
 

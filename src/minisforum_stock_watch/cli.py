@@ -10,14 +10,14 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from .monitor import PRODUCT_URL, StockStatus, fetch_product, run_check
+from .monitor import StockItem, fetch_collection, run_check
 
 
-def send_telegram(status: StockStatus) -> bool:
+def send_telegram(item: StockItem) -> bool:
     token = os.environ["MINISFORUM_TELEGRAM_TOKEN"]
     chat_id = os.environ["MINISFORUM_TELEGRAM_CHAT_ID"]
-    price = f"${status.price_cents / 100:,.2f}"
-    message = f"MS-S1 Max 128GB refurbished is in stock. Price: {price}\n{PRODUCT_URL}"
+    price = f"${item.price_cents / 100:,.2f}"
+    message = f"Work station in stock: {item.product_title}\n{item.variant_title}\nPrice: {price}\n{item.url}"
     request = Request(
         f"https://api.telegram.org/bot{token}/sendMessage",
         data=urlencode({"chat_id": chat_id, "text": message}).encode(),
@@ -43,7 +43,7 @@ def main() -> int:
         )
     )
     try:
-        result = run_check(fetch_product, send_telegram, state_path)
+        result = run_check(fetch_collection, send_telegram, state_path)
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"Stock check failed: {exc}", file=sys.stderr)
         return 1
