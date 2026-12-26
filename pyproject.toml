@@ -1,14 +1,24 @@
 [project]
 name = "minisforum-stock-watch"
 version = "0.1.0"
-description = "Checks one refurbished MINISFORUM product variant and sends Telegram restock alerts."
+description = "Checks refurbished MINISFORUM work stations and sends Telegram restock alerts."
 readme = "README.md"
 authors = [
     { name = "Musel25", email = "muselemmanuel@hotmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "playwright==1.60.0",
+]
+
+[project.scripts]
+minisforum-stock-watch = "minisforum_stock_watch.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.8.22,<0.9.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9,<10",
+]

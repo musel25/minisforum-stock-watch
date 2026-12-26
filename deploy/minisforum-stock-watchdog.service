@@ -1,0 +1,6 @@
+[Unit]
+Description=Warn when MINISFORUM stock checks stop succeeding
+
+[Service]
+Type=oneshot
+ExecStart=/home/ubuntu/minisforum-stock-watch/scripts/watchdog.sh
