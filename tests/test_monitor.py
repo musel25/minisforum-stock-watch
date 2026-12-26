@@ -13,7 +13,7 @@ def collection(available_ids: set[int]) -> str:
                     "handle": "first-workstation",
                     "title": "First workstation",
                     "variants": [
-                        {"id": 101, "title": "US / 128GB", "available": 101 in available_ids, "price": 289900},
+                        {"id": 101, "title": "US / 128GB", "available": 101 in available_ids, "price": "2899.00"},
                         {"id": 102, "title": "EU / 128GB", "available": 102 in available_ids, "price": 289900},
                     ],
                 },

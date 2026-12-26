@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Callable
 
@@ -28,6 +29,19 @@ class StockItem:
         return f"{SHOP_URL}/products/{self.handle}?variant={self.variant_id}"
 
 
+def _price_cents(value: object) -> int:
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        try:
+            cents = Decimal(value) * 100
+        except InvalidOperation as exc:
+            raise ValueError("collection variant price is invalid") from exc
+        if cents.is_finite() and cents >= 0 and cents == cents.to_integral_value():
+            return int(cents)
+    raise ValueError("collection variant price is invalid")
+
+
 def parse_collection(raw: str) -> list[StockItem]:
     data = json.loads(raw)
     products = data.get("products") if isinstance(data, dict) else None
@@ -49,12 +63,12 @@ def parse_collection(raw: str) -> list[StockItem]:
             variant_title = variant.get("title")
             available = variant.get("available")
             price = variant.get("price")
-            if not isinstance(variant_id, int) or not isinstance(variant_title, str) or not isinstance(price, int):
+            if not isinstance(variant_id, int) or not isinstance(variant_title, str):
                 raise ValueError("collection variant is invalid")
             if not isinstance(available, bool):
                 raise ValueError("collection variant availability is invalid")
             if available:
-                available_items.append(StockItem(variant_id, title, variant_title, price, handle))
+                available_items.append(StockItem(variant_id, title, variant_title, _price_cents(price), handle))
     return available_items
 
 
