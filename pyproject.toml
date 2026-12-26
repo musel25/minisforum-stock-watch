@@ -7,8 +7,18 @@ authors = [
     { name = "Musel25", email = "muselemmanuel@hotmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "playwright==1.60.0",
+]
+
+[project.scripts]
+minisforum-stock-watch = "minisforum_stock_watch.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.8.22,<0.9.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9,<10",
+]

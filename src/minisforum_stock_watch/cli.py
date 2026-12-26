@@ -1,0 +1,51 @@
+"""Run one stock check for cron."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+from .monitor import PRODUCT_URL, StockStatus, fetch_product, run_check
+
+
+def send_telegram(status: StockStatus) -> bool:
+    token = os.environ["MINISFORUM_TELEGRAM_TOKEN"]
+    chat_id = os.environ["MINISFORUM_TELEGRAM_CHAT_ID"]
+    price = f"${status.price_cents / 100:,.2f}"
+    message = f"MS-S1 Max 128GB refurbished is in stock. Price: {price}\n{PRODUCT_URL}"
+    request = Request(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        data=urlencode({"chat_id": chat_id, "text": message}).encode(),
+    )
+    try:
+        with urlopen(request, timeout=20) as response:
+            return bool(json.load(response).get("ok"))
+    except (HTTPError, URLError, ValueError) as exc:
+        print(f"Telegram delivery failed: {type(exc).__name__}", file=sys.stderr)
+        return False
+
+
+def main() -> int:
+    if not os.environ.get("MINISFORUM_TELEGRAM_TOKEN") or not os.environ.get(
+        "MINISFORUM_TELEGRAM_CHAT_ID"
+    ):
+        print("Telegram token or chat ID is not configured", file=sys.stderr)
+        return 1
+    state_path = Path(
+        os.environ.get(
+            "MINISFORUM_STATE_PATH",
+            str(Path.home() / ".local/state/minisforum-stock-watch/state.json"),
+        )
+    )
+    try:
+        result = run_check(fetch_product, send_telegram, state_path)
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"Stock check failed: {exc}", file=sys.stderr)
+        return 1
+    print(result)
+    return 1 if result == "alert_failed" else 0
